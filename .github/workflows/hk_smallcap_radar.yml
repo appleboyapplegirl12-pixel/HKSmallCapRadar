@@ -1,0 +1,72 @@
+name: HKSmallCapRadar Daily Scan
+
+permissions:
+  contents: write
+
+on:
+  schedule:
+    # 逢星期一至五 UTC 12:30（香港時間 20:30），確保港交所已更新當日 CCASS 數據
+    - cron: "30 12 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run only (do not send Telegram or commit)"
+        required: false
+        default: "false"
+        type: choice
+        options:
+          - "false"
+          - "true"
+      test_ticker:
+        description: "Optional single ticker for diagnostic test (e.g. 00700)"
+        required: false
+        default: ""
+        type: string
+
+jobs:
+  radar-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Install Playwright Chromium (fallback scraper)
+        run: |
+          playwright install --with-deps chromium
+
+      - name: Run HKSmallCapRadar
+        env:
+          TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+          TRIGGER_SOURCE: ${{ github.event_name }}
+        run: |
+          ARGS=""
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
+            ARGS="$ARGS --dry-run"
+          fi
+          if [ -n "${{ github.event.inputs.test_ticker }}" ]; then
+            ARGS="$ARGS --test-ticker ${{ github.event.inputs.test_ticker }}"
+          fi
+          python main.py $ARGS
+
+      - name: Commit and push updated dashboard data
+        if: github.event.inputs.dry_run != 'true' && github.event.inputs.test_ticker == ''
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data/
+          SCAN_DATE=$(TZ="Asia/Hong_Kong" date +"%Y-%m-%d")
+          git diff --staged --quiet || (git commit -m "chore: update radar data ${SCAN_DATE}" && git push)

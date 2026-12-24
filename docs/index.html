@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="HK Radar" />
+  <meta name="theme-color" content="#090d16" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>" />
+  <title>🎯 HK Small-Cap Radar</title>
+  <style>
+    :root {
+      --bg-page: #090d16;
+      --bg-surface: #111827;
+      --bg-card: #151e2e;
+      --bg-elevated: #1c273b;
+      --border: #25334a;
+      --border-soft: rgba(148, 163, 184, 0.14);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+
+      --accent-gold: #f59e0b;
+      --accent-gold-bg: rgba(245, 158, 11, 0.16);
+      --accent-green: #10b981;
+      --accent-green-bg: rgba(16, 185, 129, 0.16);
+      --accent-cyan: #38bdf8;
+      --accent-cyan-bg: rgba(56, 189, 248, 0.15);
+      --accent-orange: #fb923c;
+      --accent-orange-bg: rgba(251, 146, 60, 0.16);
+      --accent-red: #f43f5e;
+      --accent-red-bg: rgba(244, 63, 94, 0.16);
+      --accent-purple: #a78bfa;
+      --accent-purple-bg: rgba(167, 139, 250, 0.16);
+
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 8px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang HK", "Noto Sans TC", "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      line-height: 1.45;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto;
+      padding: calc(14px + env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom));
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.18rem;
+      font-weight: 750;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .refresh-btn {
+      flex-shrink: 0;
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .refresh-btn:active {
+      transform: scale(0.97);
+    }
+
+    .refresh-btn:hover {
+      border-color: var(--accent-cyan);
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px 10px;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .updated-time {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+
+    .trigger-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+    }
+
+    .trigger-badge.manual {
+      color: var(--accent-cyan);
+      background: var(--accent-cyan-bg);
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+
+    .trigger-badge.scheduled {
+      color: var(--accent-green);
+      background: var(--accent-green-bg);
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    /* KPI Summary Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 10px 8px;
+      text-align: center;
+      min-width: 0;
+    }
+
+    .kpi-label {
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 4px;
+    }
+
+    .kpi-value {
+      font-family: var(--font-mono);
+      font-size: 1.32rem;
+      font-weight: 750;
+      line-height: 1.1;
+    }
+
+    .kpi-value.cyan { color: var(--accent-cyan); }
+    .kpi-value.gold { color: var(--accent-gold); }
+    .kpi-value.red { color: var(--accent-red); }
+
+    /* Controls Bar */
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .date-switcher {
+      display: grid;
+      grid-template-columns: 38px minmax(0, 1fr) 38px;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .date-nav-btn {
+      height: 38px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .date-nav-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .date-select {
+      width: 100%;
+      height: 38px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 0 12px;
+      text-align: center;
+      text-align-last: center;
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: linear-gradient(45deg, transparent 50%, var(--text-secondary) 50%),
+                        linear-gradient(135deg, var(--text-secondary) 50%, transparent 50%);
+      background-position: calc(100% - 16px) 16px, calc(100% - 11px) 16px;
+      background-size: 5px 5px, 5px 5px;
+      background-repeat: no-repeat;
+    }
+
+    /* Search Box */
+    .search-wrap {
+      position: relative;
+      width: 100%;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 38px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 0.88rem;
+      padding: 0 34px 0 34px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .search-input:focus {
+      border-color: var(--accent-cyan);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.85rem;
+      pointer-events: none;
+      opacity: 0.7;
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: none;
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .search-clear.visible {
+      display: inline-flex;
+    }
+
+    /* Filter Pills */
+    .pills-scroller {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+      max-width: 100%;
+    }
+
+    .pills-scroller::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-pill {
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .filter-pill.active {
+      background: var(--accent-cyan-bg);
+      color: var(--accent-cyan);
+      border-color: rgba(56, 189, 248, 0.55);
+    }
+
+    .filter-pill[data-filter="dried_up"].active {
+      background: var(--accent-gold-bg);
+      color: var(--accent-gold);
+      border-color: rgba(245, 158, 11, 0.55);
+    }
+
+    .filter-pill[data-filter="insider_buy"].active {
+      background: var(--accent-green-bg);
+      color: var(--accent-green);
+      border-color: rgba(16, 185, 129, 0.55);
+    }
+
+    .filter-pill[data-filter="high_conc"].active {
+      background: var(--accent-orange-bg);
+      color: var(--accent-orange);
+      border-color: rgba(251, 146, 60, 0.55);
+    }
+
+    .filter-pill[data-filter="high_risk"].active {
+      background: var(--accent-red-bg);
+      color: var(--accent-red);
+      border-color: rgba(244, 63, 94, 0.55);
+    }
+
+    /* Cross-history search banner */
+    .search-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-cyan-bg);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      font-size: 0.8rem;
+      color: var(--text-primary);
+    }
+
+    .search-banner.visible {
+      display: flex;
+    }
+
+    /* Stock Cards List */
+    .cards-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .stock-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-left: 3.5px solid var(--accent-cyan);
+      border-radius: var(--radius-lg);
+      padding: 13px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .stock-card.tier-gold {
+      border-left-color: var(--accent-gold);
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.09) 0%, var(--bg-card) 42%);
+    }
+
+    .stock-card.tier-strong {
+      border-left-color: var(--accent-green);
+    }
+
+    .stock-card.tier-risk {
+      border-left-color: var(--accent-red);
+      background: linear-gradient(135deg, rgba(244, 63, 94, 0.08) 0%, var(--bg-card) 42%);
+    }
+
+    /* Card Header */
+    .card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .stock-identity {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .ticker-line {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .ticker-code {
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: 0.01em;
+    }
+
+    .stock-name {
+      font-size: 0.94rem;
+      font-weight: 650;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+
+    .history-date-chip {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      color: var(--accent-cyan);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .price-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 3px;
+      flex-wrap: wrap;
+    }
+
+    .price-val {
+      font-family: var(--font-mono);
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .pct-pill {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 6px;
+    }
+
+    .pct-pill.up {
+      color: #34d399;
+      background: var(--accent-green-bg);
+    }
+
+    .pct-pill.down {
+      color: #fb7185;
+      background: var(--accent-red-bg);
+    }
+
+    .mcap-text {
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+    }
+
+    /* Quick External Links */
+    .quick-links {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .ext-btn {
+      text-decoration: none;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 5px 8px;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .ext-btn:hover {
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+    }
+
+    /* Signal Tags */
+    .tags-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+
+    .sig-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .sig-tag.gold {
+      color: #fbbf24;
+      background: var(--accent-gold-bg);
+      border-color: rgba(245, 158, 11, 0.4);
+    }
+
+    .sig-tag.green {
+      color: #34d399;
+      background: var(--accent-green-bg);
+      border-color: rgba(16, 185, 129, 0.4);
+    }
+
+    .sig-tag.orange {
+      color: #fdba74;
+      background: var(--accent-orange-bg);
+      border-color: rgba(251, 146, 60, 0.4);
+    }
+
+    .sig-tag.cyan {
+      color: #7dd3fc;
+      background: var(--accent-cyan-bg);
+      border-color: rgba(56, 189, 248, 0.4);
+    }
+
+    .sig-tag.purple {
+      color: #c4b5fd;
+      background: var(--accent-purple-bg);
+      border-color: rgba(167, 139, 250, 0.4);
+    }
+
+    .sig-tag.red {
+      color: #fda4af;
+      background: var(--accent-red-bg);
+      border-color: rgba(244, 63, 94, 0.45);
+    }
+
+    .sig-tag.neutral {
+      color: var(--text-secondary);
+      background: var(--bg-elevated);
+      border-color: var(--border);
+    }
+
+    /* Quantitative Metrics Grid (3 columns x 2 rows) */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .metric-box {
+      background: rgba(9, 13, 22, 0.55);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      padding: 7px 8px;
+      min-width: 0;
+    }
+
+    .metric-label {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .metric-val {
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .metric-val.pos { color: #34d399; }
+    .metric-val.neg { color: #fb7185; }
+    .metric-val.warn { color: #fbbf24; }
+    .metric-val.broker {
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .metric-sub {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Card Footer (Corp Action & SDI) */
+    .card-intel {
+      border-top: 1px solid var(--border-soft);
+      padding-top: 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 0.78rem;
+    }
+
+    .intel-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .intel-key {
+      flex-shrink: 0;
+      color: var(--text-secondary);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .intel-val {
+      color: var(--text-primary);
+      word-break: break-word;
+      min-width: 0;
+    }
+
+    .intel-val.good { color: #34d399; }
+    .intel-val.gold { color: #fbbf24; }
+    .intel-val.bad { color: #fda4af; }
+    .intel-val.muted { color: var(--text-secondary); }
+
+    /* Empty / Loading / Error State */
+    .empty-card {
+      background: var(--bg-surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-lg);
+      padding: 32px 18px;
+      text-align: center;
+      color: var(--text-secondary);
+    }
+
+    .empty-icon {
+      font-size: 2rem;
+      margin-bottom: 8px;
+    }
+
+    .empty-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .empty-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .footer {
+      margin-top: 22px;
+      text-align: center;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    @media (max-width: 360px) {
+      .metrics-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="header">
+      <div class="header-top">
+        <div class="brand">
+          <h1>🎯 HK Small-Cap Radar</h1>
+        </div>
+        <button id="refreshBtn" class="refresh-btn" type="button" aria-label="重新整理數據">
+          ↻ 重新整理
+        </button>
+      </div>
+      <div class="meta-row">
+        <span id="updatedAt" class="updated-time">載入中...</span>
+        <span id="triggerBadge" class="trigger-badge">--</span>
+      </div>
+    </header>
+
+    <section class="kpi-grid" aria-label="掃描摘要">
+      <div class="kpi-card">
+        <div class="kpi-label">入圍股數</div>
+        <div id="kpiTotal" class="kpi-value cyan">-</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">黃金訊號</div>
+        <div id="kpiGold" class="kpi-value gold">-</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">已排雷老千股</div>
+        <div id="kpiExcluded" class="kpi-value red">-</div>
+      </div>
+    </section>
+
+    <section class="controls" aria-label="日期與篩選控制">
+      <div class="date-switcher">
+        <button id="prevDateBtn" class="date-nav-btn" type="button" aria-label="前一個交易日">◀</button>
+        <select id="dateSelect" class="date-select" aria-label="選擇歷史掃描日期"></select>
+        <button id="nextDateBtn" class="date-nav-btn" type="button" aria-label="後一個交易日">▶</button>
+      </div>
+
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input
+          id="searchInput"
+          class="search-input"
+          type="search"
+          inputmode="search"
+          autocomplete="off"
+          placeholder="搜尋股票代號或名稱（自動跨 60 日歷史查詢）"
+        />
+        <button id="clearSearchBtn" class="search-clear" type="button" aria-label="清除搜尋">×</button>
+      </div>
+
+      <div id="filterPills" class="pills-scroller" role="tablist" aria-label="訊號過濾">
+        <button class="filter-pill active" data-filter="all" type="button">全部</button>
+        <button class="filter-pill" data-filter="dried_up" type="button">⭐ 供乾起飛</button>
+        <button class="filter-pill" data-filter="insider_buy" type="button">💰 內部增持</button>
+        <button class="filter-pill" data-filter="high_conc" type="button">🔥 高度歸邊</button>
+        <button class="filter-pill" data-filter="high_risk" type="button">🔴 高危警示</button>
+      </div>
+    </section>
+
+    <div id="searchBanner" class="search-banner">
+      <span id="searchBannerText"></span>
+    </div>
+
+    <section id="cardsContainer" class="cards-list" aria-live="polite">
+      <div class="empty-card">
+        <div class="empty-icon">📡</div>
+        <div class="empty-title">正在讀取最新雷達數據...</div>
+        <div class="empty-sub">請稍候片刻</div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      量價啟動 × CCASS 籌碼 × 24M 財技過濾 × 30D 權益披露<br />
+      僅供數據研究參考，不構成任何投資建議
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const state = {
+        latest: null,
+        history: {},
+        dates: [],
+        selectedDate: null,
+        activeFilter: "all",
+        searchQuery: "",
+      };
+
+      const els = {
+        updatedAt: document.getElementById("updatedAt"),
+        triggerBadge: document.getElementById("triggerBadge"),
+        kpiTotal: document.getElementById("kpiTotal"),
+        kpiGold: document.getElementById("kpiGold"),
+        kpiExcluded: document.getElementById("kpiExcluded"),
+        prevDateBtn: document.getElementById("prevDateBtn"),
+        nextDateBtn: document.getElementById("nextDateBtn"),
+        dateSelect: document.getElementById("dateSelect"),
+        searchInput: document.getElementById("searchInput"),
+        clearSearchBtn: document.getElementById("clearSearchBtn"),
+        filterPills: document.getElementById("filterPills"),
+        searchBanner: document.getElementById("searchBanner"),
+        searchBannerText: document.getElementById("searchBannerText"),
+        cardsContainer: document.getElementById("cardsContainer"),
+        refreshBtn: document.getElementById("refreshBtn"),
+      };
+
+      function escHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function stripLeadingZeros(ticker) {
+        const digits = String(ticker || "").replace(/\D/g, "");
+        return digits ? String(parseInt(digits, 10)) : String(ticker || "");
+      }
+
+      function fmtSigned(val, suffix = "%") {
+        if (val === null || val === undefined || Number.isNaN(Number(val))) return "--";
+        const n = Number(val);
+        const sign = n > 0 ? "+" : "";
+        return `${sign}${n.toFixed(2)}${suffix}`;
+      }
+
+      function fmtNum(val, digits = 2, suffix = "") {
+        if (val === null || val === undefined || Number.isNaN(Number(val))) return "--";
+        return `${Number(val).toFixed(digits)}${suffix}`;
+      }
+
+      function getTagClass(tag) {
+        if (tag.includes("供乾起飛")) return "gold";
+        if (tag.includes("內部增持")) return "green";
+        if (tag.includes("高度歸邊")) return "orange";
+        if (tag.includes("莊家收貨")) return "cyan";
+        if (tag.includes("實物入倉")) return "purple";
+        if (tag.includes("高危") || tag.includes("減持") || tag.includes("老千")) return "red";
+        return "neutral";
+      }
+
+      function getCardTierClass(stock) {
+        const tags = stock.tags || [];
+        const hasRisk =
+          stock.corp_action_status === "HIGH_RISK_ONGOING" ||
+          stock.sdi_status === "INSIDER_SELLING" ||
+          tags.some((t) => t.includes("高危") || t.includes("減持"));
+        if (hasRisk) return "tier-risk";
+
+        const isDried = stock.corp_action_status === "DRIED_UP_LAUNCH" || tags.some((t) => t.includes("供乾起飛"));
+        const isBuy = stock.sdi_status === "INSIDER_BUYING" || tags.some((t) => t.includes("內部增持"));
+        if (isDried && isBuy) return "tier-gold";
+        if (isDried || isBuy) return "tier-strong";
+        return "";
+      }
+
+      function matchesFilter(stock, filterKey) {
+        if (filterKey === "all") return true;
+        const tags = stock.tags || [];
+        switch (filterKey) {
+          case "dried_up":
+            return stock.corp_action_status === "DRIED_UP_LAUNCH" || tags.some((t) => t.includes("供乾起飛"));
+          case "insider_buy":
+            return stock.sdi_status === "INSIDER_BUYING" || tags.some((t) => t.includes("內部增持"));
+          case "high_conc":
+            return (stock.top5_pct !== null && Number(stock.top5_pct) >= 75) || tags.some((t) => t.includes("高度歸邊"));
+          case "high_risk":
+            return (
+              stock.corp_action_status === "HIGH_RISK_ONGOING" ||
+              stock.sdi_status === "INSIDER_SELLING" ||
+              tags.some((t) => t.includes("高危") || t.includes("減持"))
+            );
+          default:
+            return true;
+        }
+      }
+
+      function matchesQuery(stock, rawQuery) {
+        const q = rawQuery.trim().toLowerCase();
+        if (!q) return true;
+        const ticker = String(stock.ticker || "").toLowerCase();
+        const tickerShort = stripLeadingZeros(ticker).toLowerCase();
+        const qShort = /^\d+$/.test(q) ? String(parseInt(q, 10)) : q;
+        const name = String(stock.name || "").toLowerCase();
+        return ticker.includes(q) || tickerShort.includes(qShort) || name.includes(q);
+      }
+
+      function renderStockCard(stock, showDateBadge) {
+        const ticker = escHtml(stock.ticker || "");
+        const symNum = stripLeadingZeros(stock.ticker);
+        const name = escHtml(stock.name || ticker);
+        const price = fmtNum(stock.price, 3);
+        const pct = Number(stock.pct_change || 0);
+        const pctClass = pct >= 0 ? "up" : "down";
+        const mcap = stock.market_cap_m ? `市值 ${fmtNum(stock.market_cap_m, 0)}M` : "";
+
+        const tvUrl = `https://www.tradingview.com/chart/?symbol=HKEX%3A${encodeURIComponent(symNum)}`;
+        const hkexUrl = `https://www.hkex.com.hk/Market-Data/Securities-Prices/Equities/Equities-Quote?sym=${encodeURIComponent(symNum)}&sc_lang=zh-HK`;
+
+        const tags = (stock.tags && stock.tags.length > 0)
+          ? stock.tags
+          : ["👀 觀察名單"];
+
+        const tagsHtml = tags
+          .map((t) => `<span class="sig-tag ${getTagClass(t)}">${escHtml(t)}</span>`)
+          .join("");
+
+        const top5Delta = stock.top5_delta_5d;
+        const deltaClass = top5Delta === null || top5Delta === undefined
+          ? ""
+          : Number(top5Delta) > 0
+            ? "pos"
+            : Number(top5Delta) < 0
+              ? "neg"
+              : "";
+
+        const top5Class = stock.top5_pct !== null && Number(stock.top5_pct) >= 75 ? "warn" : "";
+        const brokerText = escHtml(stock.top_buyer_broker || "無數據");
+
+        const corpValClass =
+          stock.corp_action_status === "DRIED_UP_LAUNCH"
+            ? "gold"
+            : stock.corp_action_status === "HIGH_RISK_ONGOING"
+              ? "bad"
+              : "muted";
+
+        const sdiValClass =
+          stock.sdi_status === "INSIDER_BUYING"
+            ? "good"
+            : stock.sdi_status === "INSIDER_SELLING"
+              ? "bad"
+              : "muted";
+
+        const dateChip = showDateBadge && stock._scan_date
+          ? `<span class="history-date-chip">${escHtml(stock._scan_date)}</span>`
+          : "";
+
+        return `
+          <article class="stock-card ${getCardTierClass(stock)}">
+            <div class="card-head">
+              <div class="stock-identity">
+                <div class="ticker-line">
+                  <span class="ticker-code">${ticker}.HK</span>
+                  <span class="stock-name">${name}</span>
+                  ${dateChip}
+                </div>
+                <div class="price-line">
+                  <span class="price-val">HK$${price}</span>
+                  <span class="pct-pill ${pctClass}">${fmtSigned(pct)}</span>
+                  ${mcap ? `<span class="mcap-text">${escHtml(mcap)}</span>` : ""}
+                </div>
+              </div>
+              <div class="quick-links">
+                <a class="ext-btn" href="${tvUrl}" target="_blank" rel="noopener noreferrer" title="在 TradingView 開啟圖表">TV ↗</a>
+                <a class="ext-btn" href="${hkexUrl}" target="_blank" rel="noopener noreferrer" title="在港交所查看報價">HKEX ↗</a>
+              </div>
+            </div>
+
+            <div class="tags-row">${tagsHtml}</div>
+
+            <div class="metrics-grid">
+              <div class="metric-box">
+                <div class="metric-label">RVOL</div>
+                <div class="metric-val pos">${fmtNum(stock.rvol, 2, "x")}</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">成交額 (M)</div>
+                <div class="metric-val">${fmtNum(stock.turnover_m, 2, "M")}</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">20日波幅</div>
+                <div class="metric-val">${fmtNum(stock.range_20d_pct, 1, "%")}</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">CCASS Top 5</div>
+                <div class="metric-val ${top5Class}">${fmtNum(stock.top5_pct, 2, "%")}</div>
+                <div class="metric-sub">Top10 ${fmtNum(stock.top10_pct, 1, "%")}</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">Top5 5日變化</div>
+                <div class="metric-val ${deltaClass}">${fmtSigned(top5Delta)}</div>
+                <div class="metric-sub">總倉 ${fmtSigned(stock.ccass_total_delta_5d)}</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">最大增持券商</div>
+                <div class="metric-val broker" title="${brokerText}">${brokerText}</div>
+              </div>
+            </div>
+
+            <div class="card-intel">
+              <div class="intel-row">
+                <span class="intel-key">📋 財技狀態：</span>
+                <span class="intel-val ${corpValClass}">${escHtml(stock.corp_action_summary || "正常")}</span>
+              </div>
+              <div class="intel-row">
+                <span class="intel-key">👤 權益披露：</span>
+                <span class="intel-val ${sdiValClass}">${escHtml(stock.sdi_summary || "近30日無異動")}</span>
+              </div>
+            </div>
+          </article>
+        `;
+      }
+
+      function renderHeaderAndKpi(snapshot) {
+        if (!snapshot) {
+          els.updatedAt.textContent = "尚無掃描紀錄";
+          els.triggerBadge.textContent = "--";
+          els.triggerBadge.className = "trigger-badge";
+          els.kpiTotal.textContent = "0";
+          els.kpiGold.textContent = "0";
+          els.kpiExcluded.textContent = "0";
+          return;
+        }
+
+        els.updatedAt.textContent = `更新：${snapshot.updated_at || snapshot.scan_date || "--"}`;
+        const isManual = snapshot.trigger_source === "manual";
+        els.triggerBadge.textContent = isManual ? "👆 手動觸發" : "🤖 自動排程";
+        els.triggerBadge.className = `trigger-badge ${isManual ? "manual" : "scheduled"}`;
+
+        const summary = snapshot.summary || {};
+        els.kpiTotal.textContent = String(summary.total_stocks ?? (snapshot.stocks || []).length);
+        els.kpiGold.textContent = String(summary.gold_signals ?? 0);
+        els.kpiExcluded.textContent = String(summary.excluded_diluters ?? 0);
+      }
+
+      function updateDateControls() {
+        const dates = state.dates;
+        els.dateSelect.innerHTML = "";
+        if (!dates.length) {
+          const opt = document.createElement("option");
+          opt.value = "";
+          opt.textContent = "無歷史紀錄";
+          els.dateSelect.appendChild(opt);
+          els.prevDateBtn.disabled = true;
+          els.nextDateBtn.disabled = true;
+          return;
+        }
+
+        dates.forEach((d, idx) => {
+          const snap = state.history[d];
+          const count = snap && Array.isArray(snap.stocks) ? snap.stocks.length : 0;
+          const opt = document.createElement("option");
+          opt.value = d;
+          opt.textContent = idx === 0 ? `${d}（最新・${count} 隻）` : `${d}（${count} 隻）`;
+          if (d === state.selectedDate) opt.selected = true;
+          els.dateSelect.appendChild(opt);
+        });
+
+        const curIdx = dates.indexOf(state.selectedDate);
+        // dates is sorted newest (0) -> oldest (length-1)
+        els.prevDateBtn.disabled = curIdx < 0 || curIdx >= dates.length - 1;
+        els.nextDateBtn.disabled = curIdx <= 0;
+      }
+
+      function renderView() {
+        const isSearching = state.searchQuery.trim().length > 0;
+        els.clearSearchBtn.classList.toggle("visible", isSearching);
+
+        const activeSnapshot = state.selectedDate ? state.history[state.selectedDate] : state.latest;
+        renderHeaderAndKpi(activeSnapshot);
+
+        let items = [];
+        if (isSearching) {
+          // Cross-history search across all retained 60 trading days
+          for (const d of state.dates) {
+            const snap = state.history[d];
+            if (!snap || !Array.isArray(snap.stocks)) continue;
+            for (const s of snap.stocks) {
+              if (matchesQuery(s, state.searchQuery) && matchesFilter(s, state.activeFilter)) {
+                items.push({ ...s, _scan_date: d });
+              }
+            }
+          }
+          els.searchBanner.classList.add("visible");
+          els.searchBannerText.textContent = `🔍 跨歷史搜尋「${state.searchQuery.trim()}」：在最近 ${state.dates.length} 個交易日中共有 ${items.length} 筆符合紀錄`;
+        } else {
+          els.searchBanner.classList.remove("visible");
+          const dayStocks = (activeSnapshot && Array.isArray(activeSnapshot.stocks)) ? activeSnapshot.stocks : [];
+          items = dayStocks.filter((s) => matchesFilter(s, state.activeFilter));
+        }
+
+        if (!items.length) {
+          const emptyTitle = isSearching
+            ? "找不到符合該代號／名稱的歷史異動紀錄"
+            : state.activeFilter !== "all"
+              ? "此日期無符合所選訊號標籤的股票"
+              : "當日無符合異動條件的細價股";
+          const emptySub = isSearching
+            ? "可嘗試輸入 4 至 5 位數字代號（例如 00124 或 124）或切換為「全部」標籤"
+            : "請切換其他日期或清除訊號過濾條件";
+
+          els.cardsContainer.innerHTML = `
+            <div class="empty-card">
+              <div class="empty-icon">📭</div>
+              <div class="empty-title">${escHtml(emptyTitle)}</div>
+              <div class="empty-sub">${escHtml(emptySub)}</div>
+            </div>
+          `;
+          return;
+        }
+
+        els.cardsContainer.innerHTML = items
+          .map((stock) => renderStockCard(stock, isSearching))
+          .join("");
+      }
+
+      async function loadData() {
+        const ts = Date.now();
+        els.refreshBtn.disabled = true;
+        els.refreshBtn.textContent = "載入中...";
+
+        try {
+          const [latestRes, historyRes] = await Promise.allSettled([
+            fetch(`./data/latest.json?t=${ts}`, { cache: "no-store" }),
+            fetch(`./data/history.json?t=${ts}`, { cache: "no-store" }),
+          ]);
+
+          let latestData = null;
+          if (latestRes.status === "fulfilled" && latestRes.value.ok) {
+            latestData = await latestRes.value.json();
+          }
+
+          let historyData = {};
+          if (historyRes.status === "fulfilled" && historyRes.value.ok) {
+            const parsed = await historyRes.value.json();
+            if (parsed && typeof parsed === "object") {
+              historyData = parsed;
+            }
+          }
+
+          if (latestData && latestData.scan_date && !historyData[latestData.scan_date]) {
+            historyData[latestData.scan_date] = latestData;
+          }
+
+          state.latest = latestData;
+          state.history = historyData;
+          state.dates = Object.keys(historyData).sort((a, b) => b.localeCompare(a));
+
+          if (!state.selectedDate || !state.history[state.selectedDate]) {
+            state.selectedDate = state.dates[0] || (latestData ? latestData.scan_date : null);
+          }
+
+          updateDateControls();
+          renderView();
+        } catch (err) {
+          console.error("Failed to load radar data:", err);
+          els.cardsContainer.innerHTML = `
+            <div class="empty-card">
+              <div class="empty-icon">⚠️</div>
+              <div class="empty-title">讀取數據失敗</div>
+              <div class="empty-sub">請確認 docs/data/latest.json 與 history.json 已生成並重新整理。</div>
+            </div>
+          `;
+        } finally {
+          els.refreshBtn.disabled = false;
+          els.refreshBtn.textContent = "↻ 重新整理";
+        }
+      }
+
+      // Event listeners
+      els.dateSelect.addEventListener("change", (e) => {
+        state.selectedDate = e.target.value;
+        updateDateControls();
+        renderView();
+      });
+
+      els.prevDateBtn.addEventListener("click", () => {
+        const idx = state.dates.indexOf(state.selectedDate);
+        if (idx >= 0 && idx < state.dates.length - 1) {
+          state.selectedDate = state.dates[idx + 1];
+          updateDateControls();
+          renderView();
+        }
+      });
+
+      els.nextDateBtn.addEventListener("click", () => {
+        const idx = state.dates.indexOf(state.selectedDate);
+        if (idx > 0) {
+          state.selectedDate = state.dates[idx - 1];
+          updateDateControls();
+          renderView();
+        }
+      });
+
+      els.filterPills.addEventListener("click", (e) => {
+        const btn = e.target.closest(".filter-pill");
+        if (!btn) return;
+        state.activeFilter = btn.dataset.filter || "all";
+        els.filterPills.querySelectorAll(".filter-pill").forEach((el) => {
+          el.classList.toggle("active", el === btn);
+        });
+        renderView();
+      });
+
+      els.searchInput.addEventListener("input", (e) => {
+        state.searchQuery = e.target.value || "";
+        renderView();
+      });
+
+      els.clearSearchBtn.addEventListener("click", () => {
+        state.searchQuery = "";
+        els.searchInput.value = "";
+        renderView();
+        els.searchInput.focus();
+      });
+
+      els.refreshBtn.addEventListener("click", () => {
+        loadData();
+      });
+
+      loadData();
+    })();
+  </script>
+</body>
+</html>
