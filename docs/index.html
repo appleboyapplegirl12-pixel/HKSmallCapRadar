@@ -138,29 +138,284 @@
       color: var(--text-secondary);
     }
 
-    .trigger-badge {
+    .meta-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .trigger-btn {
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      padding: 2px 8px;
+      padding: 5px 11px;
       border-radius: 999px;
-      font-size: 0.72rem;
-      font-weight: 600;
+      font-size: 0.76rem;
+      font-weight: 700;
+      border: 1px solid rgba(56, 189, 248, 0.48);
+      background: var(--accent-cyan-bg);
+      color: var(--accent-cyan);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .trigger-btn:active {
+      transform: scale(0.96);
+    }
+
+    .trigger-btn:disabled {
+      opacity: 0.72;
+      cursor: not-allowed;
+    }
+
+    .trigger-btn.success {
+      color: #34d399;
+      background: var(--accent-green-bg);
+      border-color: rgba(16, 185, 129, 0.5);
+    }
+
+    .trigger-btn.error {
+      color: #fda4af;
+      background: var(--accent-red-bg);
+      border-color: rgba(244, 63, 94, 0.5);
+    }
+
+    .token-settings-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--bg-surface);
       color: var(--text-secondary);
+      font-size: 0.76rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      flex-shrink: 0;
     }
 
-    .trigger-badge.manual {
-      color: var(--accent-cyan);
-      background: var(--accent-cyan-bg);
-      border-color: rgba(56, 189, 248, 0.35);
+    .token-settings-btn:hover {
+      border-color: var(--accent-cyan);
+      color: var(--text-primary);
     }
 
-    .trigger-badge.scheduled {
-      color: var(--accent-green);
+    /* Action Status Banner */
+    .action-banner {
+      display: none;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      border-radius: var(--radius-md);
+      font-size: 0.8rem;
+      line-height: 1.45;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+    }
+
+    .action-banner.visible {
+      display: flex;
+    }
+
+    .action-banner.success {
       background: var(--accent-green-bg);
-      border-color: rgba(16, 185, 129, 0.35);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #d1fae5;
+    }
+
+    .action-banner.error {
+      background: var(--accent-red-bg);
+      border-color: rgba(244, 63, 94, 0.5);
+      color: #ffe4e6;
+    }
+
+    .action-banner-body {
+      flex: 1;
+      min-width: 0;
+      word-break: break-word;
+    }
+
+    .action-banner-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .banner-mini-btn {
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(9, 13, 22, 0.45);
+      color: #ffffff;
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* Dark In-Page Modal for GitHub PAT */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(3, 7, 18, 0.76);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 420px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 16px calc(16px + env(safe-area-inset-bottom));
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 750;
+      color: var(--text-primary);
+    }
+
+    .modal-close-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      font-size: 1rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .modal-desc {
+      margin: 0 0 12px;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .modal-desc code {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      background: var(--bg-page);
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: var(--accent-cyan);
+    }
+
+    .pat-input {
+      width: 100%;
+      height: 44px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-page);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 16px; /* Prevent iOS Safari auto-zoom on focus */
+      padding: 0 12px;
+      outline: none;
+      margin-bottom: 8px;
+    }
+
+    .pat-input:focus {
+      border-color: var(--accent-cyan);
+    }
+
+    .modal-feedback {
+      min-height: 18px;
+      font-size: 0.76rem;
+      margin-bottom: 12px;
+      color: var(--text-secondary);
+    }
+
+    .modal-feedback.error {
+      color: #fda4af;
+    }
+
+    .modal-feedback.success {
+      color: #34d399;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .modal-btn-primary {
+      width: 100%;
+      height: 42px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      color: #ffffff;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .modal-btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .modal-actions-sub {
+      display: flex;
+      gap: 8px;
+    }
+
+    .modal-btn-danger {
+      flex: 1;
+      height: 38px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(244, 63, 94, 0.45);
+      background: var(--accent-red-bg);
+      color: #fda4af;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .modal-btn-cancel {
+      flex: 1;
+      height: 38px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
     }
 
     /* KPI Summary Cards */
@@ -742,9 +997,24 @@
       </div>
       <div class="meta-row">
         <span id="updatedAt" class="updated-time">載入中...</span>
-        <span id="triggerBadge" class="trigger-badge">--</span>
+        <div class="meta-actions">
+          <button id="triggerBtn" class="trigger-btn" type="button" aria-label="手動觸發 GitHub Actions 即時掃描">
+            👆 手動觸發
+          </button>
+          <button id="tokenSettingsBtn" class="token-settings-btn" type="button" title="設定或重設 GitHub Token" aria-label="設定或重設 GitHub Token">
+            🔑
+          </button>
+        </div>
       </div>
     </header>
+
+    <div id="actionBanner" class="action-banner" role="status" aria-live="polite">
+      <div id="actionBannerText" class="action-banner-body"></div>
+      <div class="action-banner-actions">
+        <button id="bannerResetTokenBtn" class="banner-mini-btn" type="button" style="display:none;">重設 Token</button>
+        <button id="bannerCloseBtn" class="banner-mini-btn" type="button" aria-label="關閉提示">✕</button>
+      </div>
+    </div>
 
     <section class="kpi-grid" aria-label="掃描摘要">
       <div class="kpi-card">
@@ -808,9 +1078,45 @@
     </footer>
   </main>
 
+  <!-- GitHub PAT Modal (in-page dark dialog for iPhone Safari / PWA compatibility) -->
+  <div id="patModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="patModalTitle" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <h2 id="patModalTitle" class="modal-title">🔑 設定 GitHub Token</h2>
+        <button id="patModalCloseBtn" class="modal-close-btn" type="button" aria-label="關閉視窗">✕</button>
+      </div>
+      <p class="modal-desc">
+        貼上具備 <code>Actions: Read and write</code> 權限的 GitHub Fine-grained PAT。Token 只會儲存於本機瀏覽器 <code>localStorage</code>，不會上傳至任何第三方伺服器。
+      </p>
+      <input
+        id="patInput"
+        class="pat-input"
+        type="password"
+        autocomplete="off"
+        autocapitalize="off"
+        autocorrect="off"
+        spellcheck="false"
+        placeholder="github_pat_..."
+        aria-label="GitHub Personal Access Token"
+      />
+      <div id="patModalFeedback" class="modal-feedback"></div>
+      <div class="modal-actions">
+        <button id="patSaveTriggerBtn" class="modal-btn-primary" type="button">儲存並觸發</button>
+        <div class="modal-actions-sub">
+          <button id="patClearBtn" class="modal-btn-danger" type="button">清除/重設 Token</button>
+          <button id="patCancelBtn" class="modal-btn-cancel" type="button">取消</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     (function () {
       "use strict";
+
+      const PAT_STORAGE_KEY = "hk_radar_pat";
+      const DISPATCH_URL =
+        "https://api.github.com/repos/appleboyapplegirl12-pixel/HKSmallCapRadar/actions/workflows/hk_smallcap_radar.yml/dispatches";
 
       const state = {
         latest: null,
@@ -819,11 +1125,24 @@
         selectedDate: null,
         activeFilter: "all",
         searchQuery: "",
+        isDispatching: false,
       };
 
       const els = {
         updatedAt: document.getElementById("updatedAt"),
-        triggerBadge: document.getElementById("triggerBadge"),
+        triggerBtn: document.getElementById("triggerBtn"),
+        tokenSettingsBtn: document.getElementById("tokenSettingsBtn"),
+        actionBanner: document.getElementById("actionBanner"),
+        actionBannerText: document.getElementById("actionBannerText"),
+        bannerResetTokenBtn: document.getElementById("bannerResetTokenBtn"),
+        bannerCloseBtn: document.getElementById("bannerCloseBtn"),
+        patModal: document.getElementById("patModal"),
+        patInput: document.getElementById("patInput"),
+        patModalFeedback: document.getElementById("patModalFeedback"),
+        patSaveTriggerBtn: document.getElementById("patSaveTriggerBtn"),
+        patClearBtn: document.getElementById("patClearBtn"),
+        patCancelBtn: document.getElementById("patCancelBtn"),
+        patModalCloseBtn: document.getElementById("patModalCloseBtn"),
         kpiTotal: document.getElementById("kpiTotal"),
         kpiGold: document.getElementById("kpiGold"),
         kpiExcluded: document.getElementById("kpiExcluded"),
@@ -838,6 +1157,136 @@
         cardsContainer: document.getElementById("cardsContainer"),
         refreshBtn: document.getElementById("refreshBtn"),
       };
+
+      function getSavedPat() {
+        try {
+          return (window.localStorage.getItem(PAT_STORAGE_KEY) || "").trim();
+        } catch (err) {
+          console.warn("localStorage read failed:", err);
+          return "";
+        }
+      }
+
+      function savePat(token) {
+        try {
+          window.localStorage.setItem(PAT_STORAGE_KEY, token.trim());
+          return true;
+        } catch (err) {
+          console.warn("localStorage write failed:", err);
+          return false;
+        }
+      }
+
+      function clearPat() {
+        try {
+          window.localStorage.removeItem(PAT_STORAGE_KEY);
+          return true;
+        } catch (err) {
+          console.warn("localStorage remove failed:", err);
+          return false;
+        }
+      }
+
+      function showActionBanner(type, message, showResetBtn = false) {
+        els.actionBanner.className = `action-banner visible ${type}`;
+        els.actionBannerText.textContent = message;
+        els.bannerResetTokenBtn.style.display = showResetBtn ? "inline-block" : "none";
+      }
+
+      function hideActionBanner() {
+        els.actionBanner.className = "action-banner";
+      }
+
+      function openPatModal(hintMsg = "") {
+        const existing = getSavedPat();
+        els.patInput.value = existing;
+        if (hintMsg) {
+          els.patModalFeedback.textContent = hintMsg;
+          els.patModalFeedback.className = "modal-feedback";
+        } else if (existing) {
+          els.patModalFeedback.textContent = "目前已儲存 Token，可直接更新或按下方「清除/重設 Token」。";
+          els.patModalFeedback.className = "modal-feedback success";
+        } else {
+          els.patModalFeedback.textContent = "";
+          els.patModalFeedback.className = "modal-feedback";
+        }
+        els.patModal.classList.add("open");
+        els.patModal.setAttribute("aria-hidden", "false");
+        setTimeout(() => {
+          els.patInput.focus();
+        }, 60);
+      }
+
+      function closePatModal() {
+        els.patModal.classList.remove("open");
+        els.patModal.setAttribute("aria-hidden", "true");
+      }
+
+      async function triggerWorkflowDispatch(token) {
+        if (state.isDispatching) return;
+        state.isDispatching = true;
+        els.triggerBtn.disabled = true;
+        els.triggerBtn.className = "trigger-btn";
+        els.triggerBtn.textContent = "⏳ 觸發中...";
+
+        try {
+          const resp = await fetch(DISPATCH_URL, {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${token}`,
+              Accept: "application/vnd.github+json",
+              "X-GitHub-Api-Version": "2022-11-28",
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ ref: "main" }),
+          });
+
+          if (resp.status === 204 || resp.ok) {
+            els.triggerBtn.className = "trigger-btn success";
+            els.triggerBtn.textContent = "✅ 已觸發，約1-2分鐘更新";
+            showActionBanner(
+              "success",
+              "✅ 已成功觸發 GitHub Actions 掃描！約 1-2 分鐘後按右上角「↻ 重新整理」查看最新結果，Telegram 亦會同步推送。"
+            );
+            setTimeout(() => {
+              els.triggerBtn.disabled = false;
+            }, 8000);
+          } else {
+            let errDetail = "";
+            try {
+              const errJson = await resp.json();
+              errDetail = errJson && errJson.message ? `（${errJson.message}）` : "";
+            } catch (_) {
+              errDetail = "";
+            }
+
+            let hint = "";
+            if (resp.status === 401) hint = "Token 無效或已過期，請重設 Token。";
+            else if (resp.status === 403) hint = "權限不足，請確認 Token 已開啟 Actions: Read and write。";
+            else if (resp.status === 404) hint = "找不到 Workflow 或 Token 尚未授權此儲存庫。";
+
+            els.triggerBtn.className = "trigger-btn error";
+            els.triggerBtn.textContent = "👆 手動觸發";
+            els.triggerBtn.disabled = false;
+            showActionBanner(
+              "error",
+              `❌ 觸發失敗（HTTP ${resp.status}）${errDetail} ${hint}`.trim(),
+              true
+            );
+          }
+        } catch (err) {
+          els.triggerBtn.className = "trigger-btn error";
+          els.triggerBtn.textContent = "👆 手動觸發";
+          els.triggerBtn.disabled = false;
+          showActionBanner(
+            "error",
+            `❌ 連線錯誤：${err && err.message ? err.message : "無法連線至 GitHub API"}`,
+            false
+          );
+        } finally {
+          state.isDispatching = false;
+        }
+      }
 
       function escHtml(str) {
         return String(str ?? "")
@@ -1040,18 +1489,14 @@
       function renderHeaderAndKpi(snapshot) {
         if (!snapshot) {
           els.updatedAt.textContent = "尚無掃描紀錄";
-          els.triggerBadge.textContent = "--";
-          els.triggerBadge.className = "trigger-badge";
           els.kpiTotal.textContent = "0";
           els.kpiGold.textContent = "0";
           els.kpiExcluded.textContent = "0";
           return;
         }
 
-        els.updatedAt.textContent = `更新：${snapshot.updated_at || snapshot.scan_date || "--"}`;
-        const isManual = snapshot.trigger_source === "manual";
-        els.triggerBadge.textContent = isManual ? "👆 手動觸發" : "🤖 自動排程";
-        els.triggerBadge.className = `trigger-badge ${isManual ? "manual" : "scheduled"}`;
+        const sourceText = snapshot.trigger_source === "manual" ? "手動" : "自動";
+        els.updatedAt.textContent = `更新：${snapshot.updated_at || snapshot.scan_date || "--"} · ${sourceText}`;
 
         const summary = snapshot.summary || {};
         els.kpiTotal.textContent = String(summary.total_stocks ?? (snapshot.stocks || []).length);
@@ -1242,6 +1687,66 @@
 
       els.refreshBtn.addEventListener("click", () => {
         loadData();
+      });
+
+      // Manual workflow_dispatch button & PAT modal listeners
+      els.triggerBtn.addEventListener("click", () => {
+        const token = getSavedPat();
+        if (!token) {
+          openPatModal();
+          return;
+        }
+        triggerWorkflowDispatch(token);
+      });
+
+      els.tokenSettingsBtn.addEventListener("click", () => {
+        openPatModal();
+      });
+
+      els.bannerResetTokenBtn.addEventListener("click", () => {
+        openPatModal("請貼上新的 GitHub Token 或先按下方清除。");
+      });
+
+      els.bannerCloseBtn.addEventListener("click", () => {
+        hideActionBanner();
+      });
+
+      els.patSaveTriggerBtn.addEventListener("click", () => {
+        const token = (els.patInput.value || "").trim();
+        if (!token) {
+          els.patModalFeedback.textContent = "請先貼上有效的 GitHub Personal Access Token。";
+          els.patModalFeedback.className = "modal-feedback error";
+          els.patInput.focus();
+          return;
+        }
+        savePat(token);
+        closePatModal();
+        triggerWorkflowDispatch(token);
+      });
+
+      els.patClearBtn.addEventListener("click", () => {
+        clearPat();
+        els.patInput.value = "";
+        els.patModalFeedback.textContent = "✅ 已清除本機儲存的 Token，請貼上新 Token 或按取消。";
+        els.patModalFeedback.className = "modal-feedback success";
+        els.triggerBtn.className = "trigger-btn";
+        els.triggerBtn.textContent = "👆 手動觸發";
+        els.triggerBtn.disabled = false;
+      });
+
+      els.patCancelBtn.addEventListener("click", closePatModal);
+      els.patModalCloseBtn.addEventListener("click", closePatModal);
+
+      els.patModal.addEventListener("click", (e) => {
+        if (e.target === els.patModal) {
+          closePatModal();
+        }
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && els.patModal.classList.contains("open")) {
+          closePatModal();
+        }
       });
 
       loadData();
