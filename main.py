@@ -344,7 +344,13 @@ def run_radar(dry_run: bool = False) -> int:
     ok = send_telegram_message(html_report)
     if ok and results:
         send_radar_charts(results, max_charts=config.MAX_TG_CHARTS)
-    return 0 if ok else 1
+    elif not ok:
+        logger.warning(
+            "Telegram notification failed, but dashboard JSON & charts were exported successfully; "
+            "exiting 0 so GitHub Actions still commits and deploys docs/ updates."
+        )
+        print("::warning::Telegram notification failed; dashboard data & charts will still be committed.")
+    return 0
 
 
 def _make_synthetic_ohlcv(

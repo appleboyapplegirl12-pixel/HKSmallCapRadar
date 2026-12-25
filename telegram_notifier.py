@@ -5,12 +5,16 @@ from __future__ import annotations
 import html
 import logging
 import os
+import socket
+import time
+from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Iterator, List, Optional
 from zoneinfo import ZoneInfo
 
 import requests
+import urllib3.util.connection as urllib3_cn
 
 import config
 from chart_analyzer import ChartAnalysis
@@ -309,12 +313,62 @@ def _resolve_credentials(
     return token, target_chat_id
 
 
+@contextmanager
+def _force_ipv4() -> Iterator[None]:
+    """Temporarily force IPv4 DNS resolution to prevent IPv6 Errno 101 on GitHub Actions."""
+    orig_fn = urllib3_cn.allowed_gai_family
+    urllib3_cn.allowed_gai_family = lambda: socket.AF_INET
+    try:
+        yield
+    finally:
+        urllib3_cn.allowed_gai_family = orig_fn
+
+
+def _post_with_retry(
+    url: str,
+    *,
+    json_payload: Optional[Dict[str, Any]] = None,
+    data_payload: Optional[Dict[str, Any]] = None,
+    files_payload: Optional[Dict[str, Any]] = None,
+    timeout: int = 25,
+    max_attempts: int = 3,
+) -> requests.Response:
+    """POST to Telegram Bot API over IPv4 with retry and exponential backoff."""
+    last_exc: Optional[Exception] = None
+    for attempt in range(1, max_attempts + 1):
+        try:
+            with _force_ipv4():
+                resp = requests.post(
+                    url,
+                    json=json_payload,
+                    data=data_payload,
+                    files=files_payload,
+                    timeout=timeout,
+                )
+            resp.raise_for_status()
+            return resp
+        except Exception as exc:
+            last_exc = exc
+            if attempt < max_attempts:
+                wait_sec = 2.0 * attempt
+                logger.warning(
+                    "Telegram request attempt %d/%d failed (%s); retrying in %.1fs...",
+                    attempt,
+                    max_attempts,
+                    exc,
+                    wait_sec,
+                )
+                time.sleep(wait_sec)
+    assert last_exc is not None
+    raise last_exc
+
+
 def send_telegram_message(
     html_text: str,
     bot_token: Optional[str] = None,
     chat_id: Optional[str] = None,
 ) -> bool:
-    """Send an HTML-formatted message to Telegram Bot API."""
+    """Send an HTML-formatted message to Telegram Bot API (IPv4 + retries)."""
     token, target_chat_id = _resolve_credentials(bot_token, chat_id)
     if not token or not target_chat_id:
         logger.error("Missing TG_BOT_TOKEN or TG_CHAT_ID environment variable; cannot send Telegram message.")
@@ -332,8 +386,7 @@ def send_telegram_message(
             "disable_web_page_preview": True,
         }
         try:
-            resp = requests.post(url, json=payload, timeout=20)
-            resp.raise_for_status()
+            resp = _post_with_retry(url, json_payload=payload, timeout=25)
             data = resp.json()
             if not data.get("ok"):
                 logger.error("Telegram API returned error on chunk %d/%d: %s", i, len(chunks), data)
@@ -353,7 +406,7 @@ def send_telegram_photo(
     bot_token: Optional[str] = None,
     chat_id: Optional[str] = None,
 ) -> bool:
-    """Upload and send a PNG chart image with HTML caption via Telegram sendPhoto."""
+    """Upload and send a PNG chart image with HTML caption via Telegram sendPhoto (IPv4 + retries)."""
     token, target_chat_id = _resolve_credentials(bot_token, chat_id)
     if not token or not target_chat_id:
         logger.error("Missing TG_BOT_TOKEN or TG_CHAT_ID; cannot send Telegram photo.")
@@ -364,21 +417,19 @@ def send_telegram_photo(
         return False
 
     url = f"{config.TELEGRAM_API_BASE}/bot{token}/sendPhoto"
-    # Telegram photo caption limit is 1024 characters
     safe_caption = caption_html[:1020]
+    photo_bytes = photo_path.read_bytes()
     try:
-        with photo_path.open("rb") as fp:
-            resp = requests.post(
-                url,
-                data={
-                    "chat_id": target_chat_id,
-                    "caption": safe_caption,
-                    "parse_mode": "HTML",
-                },
-                files={"photo": (photo_path.name, fp, "image/png")},
-                timeout=30,
-            )
-        resp.raise_for_status()
+        resp = _post_with_retry(
+            url,
+            data_payload={
+                "chat_id": target_chat_id,
+                "caption": safe_caption,
+                "parse_mode": "HTML",
+            },
+            files_payload={"photo": (photo_path.name, photo_bytes, "image/png")},
+            timeout=30,
+        )
         data = resp.json()
         if not data.get("ok"):
             logger.error("Telegram sendPhoto failed for %s: %s", photo_path.name, data)

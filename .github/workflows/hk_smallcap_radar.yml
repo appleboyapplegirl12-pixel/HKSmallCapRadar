@@ -3,6 +3,10 @@ name: HKSmallCapRadar Daily Scan
 permissions:
   contents: write
 
+concurrency:
+  group: hk-smallcap-radar
+  cancel-in-progress: false
+
 on:
   schedule:
     # 逢星期一至五 UTC 12:30（香港時間 20:30），確保港交所已更新當日 CCASS 數據
@@ -31,6 +35,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Python 3.11
         uses: actions/setup-python@v5
@@ -70,4 +76,8 @@ jobs:
           mkdir -p docs/data docs/charts
           git add docs/data/ docs/charts/
           SCAN_DATE=$(TZ="Asia/Hong_Kong" date +"%Y-%m-%d")
-          git diff --staged --quiet || (git commit -m "chore: update radar data ${SCAN_DATE}" && git push)
+          if ! git diff --staged --quiet; then
+            git commit -m "chore: update radar data ${SCAN_DATE}"
+            git pull --rebase -X theirs origin main
+            git push origin main
+          fi
