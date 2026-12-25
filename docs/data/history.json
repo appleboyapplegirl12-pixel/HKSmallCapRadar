@@ -1,4 +1,44 @@
 {
+  "2026-12-26": {
+    "updated_at": "2026-12-26 02:57 HKT",
+    "scan_date": "2026-12-26",
+    "trigger_source": "scheduled",
+    "summary": {
+      "total_stocks": 1,
+      "gold_signals": 0,
+      "excluded_diluters": 0
+    },
+    "stocks": [
+      {
+        "ticker": "00124",
+        "name": "粤海置地",
+        "price": 0.275,
+        "pct_change": 10.0,
+        "rvol": 9.34,
+        "turnover_m": 2.0,
+        "range_20d_pct": 20.19,
+        "market_cap_m": 470.67,
+        "top5_pct": 23.29,
+        "top10_pct": 32.27,
+        "top5_delta_5d": 0.06,
+        "ccass_total_delta_5d": 0.0,
+        "top_buyer_broker": "香港上海匯豐銀行有限公司 (C00019)",
+        "corp_action_status": "NORMAL",
+        "corp_action_summary": "正常（近24個月無合股/供股紀錄）",
+        "sdi_status": "NONE",
+        "sdi_summary": "近30日無異動",
+        "chart_url": "charts/00124.HK.png",
+        "resistance_20d": 0.25,
+        "breakout_pct": 10.0,
+        "is_box_breakout": true,
+        "is_ma_breakout": false,
+        "tags": [
+          "🚀 突破60日頂"
+        ],
+        "priority_score": 70
+      }
+    ]
+  },
   "2026-12-25": {
     "updated_at": "2026-12-25 22:46 HKT",
     "scan_date": "2026-12-25",

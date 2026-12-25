@@ -1,7 +1,7 @@
 {
-  "updated_at": "2026-12-25 22:46 HKT",
-  "scan_date": "2026-12-25",
-  "trigger_source": "manual",
+  "updated_at": "2026-12-26 02:57 HKT",
+  "scan_date": "2026-12-26",
+  "trigger_source": "scheduled",
   "summary": {
     "total_stocks": 1,
     "gold_signals": 0,
@@ -19,7 +19,7 @@
       "market_cap_m": 470.67,
       "top5_pct": 23.29,
       "top10_pct": 32.27,
-      "top5_delta_5d": 0.07,
+      "top5_delta_5d": 0.06,
       "ccass_total_delta_5d": 0.0,
       "top_buyer_broker": "香港上海匯豐銀行有限公司 (C00019)",
       "corp_action_status": "NORMAL",
