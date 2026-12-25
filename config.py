@@ -72,9 +72,15 @@ TG_BOT_TOKEN = os.getenv("TG_BOT_TOKEN", "").strip()
 TG_CHAT_ID = os.getenv("TG_CHAT_ID", "").strip()
 TELEGRAM_API_BASE = "https://api.telegram.org"
 TELEGRAM_MAX_MESSAGE_LEN = 4000
+MAX_TG_CHARTS = 5                       # Telegram 單次最多發送前 5 張 K 線突破圖
+
+# Layer 4: Chart Breakout & Dark K-Line Plotting
+MA_CONVERGENCE_PCT = 0.04               # MA5/MA10/MA20 糾結門檻 (4%)
+CHART_LOOKBACK_DAYS = 60                # K 線圖顯示最近 60 個交易日
 
 # GitHub Pages Dashboard Export
 DASHBOARD_DIR = BASE_DIR / "docs"
 DASHBOARD_DATA_DIR = DASHBOARD_DIR / "data"
+DASHBOARD_CHARTS_DIR = DASHBOARD_DIR / "charts"
 DASHBOARD_HISTORY_DAYS = 60
 

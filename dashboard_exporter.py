@@ -12,6 +12,7 @@ from zoneinfo import ZoneInfo
 
 import config
 from ccass_scraper import CCASSAnalysis
+from chart_analyzer import ChartAnalysis
 from hkex_announcements import (
     STATUS_DRIED_UP_LAUNCH,
     STATUS_HIGH_RISK_ONGOING,
@@ -37,35 +38,50 @@ def resolve_trigger_source(raw_source: Optional[str] = None) -> str:
 
 
 def compute_priority_score(item: Dict[str, Any]) -> int:
-    """Compute a 0-100 priority score aligned with the 4 report priority tiers."""
+    """Compute a 0-100 priority score aligned with chip/corp-action + chart breakout tiers."""
     corp: Optional[CorpActionAnalysis] = item.get("corp_action")
     sdi: Optional[SDIAnalysis] = item.get("sdi")
     ccass: Optional[CCASSAnalysis] = item.get("ccass")
+    chart: Optional[ChartAnalysis] = item.get("chart")
     tags: List[str] = item.get("tags") or []
 
     is_dried_up = (corp is not None and corp.status == STATUS_DRIED_UP_LAUNCH) or ("⭐ 供乾起飛" in tags)
     is_ongoing_risk = (corp is not None and corp.status == STATUS_HIGH_RISK_ONGOING) or ("🔴 合供進行中(高危)" in tags)
     is_buying = (sdi is not None and sdi.status == SDI_INSIDER_BUYING) or ("💰 內部增持" in tags)
     is_selling = (sdi is not None and sdi.status == SDI_INSIDER_SELLING) or ("⚠️ 內部減持" in tags)
+    has_high_conc = ("🔥 高度歸邊" in tags) or ("📈 莊家收貨" in tags)
+    has_chip_signal = is_dried_up or is_buying or has_high_conc
+    has_chart_breakout = (
+        (chart is not None and (chart.is_box_breakout or chart.is_ma_breakout))
+        or any(("突破" in t or "一陽穿三線" in t) for t in tags)
+    )
 
     if is_selling or is_ongoing_risk:
         base = 15
+    elif is_dried_up and is_buying and has_chart_breakout:
+        base = 95
+    elif has_chip_signal and has_chart_breakout:
+        base = 85
     elif is_dried_up and is_buying:
-        base = 90
-    elif is_dried_up or is_buying:
-        base = 70
+        base = 78
+    elif is_dried_up or is_buying or has_chart_breakout:
+        base = 65
     else:
         base = 40
 
     bonus = 0
-    if "🔥 高度歸邊" in tags:
+    if "🚀 突破60日頂" in tags:
         bonus += 5
-    if "📈 莊家收貨" in tags:
+    elif "🚀 突破20日頂" in tags:
         bonus += 3
-    if "🏦 實物入倉異動" in tags:
+    if "⚡ 一陽穿三線" in tags:
+        bonus += 2
+    if "🔥 高度歸邊" in tags:
+        bonus += 3
+    if "📈 莊家收貨" in tags:
         bonus += 2
     if ccass is not None and ccass.top5_delta_5d > 0:
-        bonus += min(5, int(ccass.top5_delta_5d))
+        bonus += min(3, int(ccass.top5_delta_5d))
 
     return min(100, base + bonus)
 
@@ -75,6 +91,7 @@ def serialize_stock_item(item: Dict[str, Any]) -> Dict[str, Any]:
     ccass: Optional[CCASSAnalysis] = item.get("ccass")
     corp: Optional[CorpActionAnalysis] = item.get("corp_action")
     sdi: Optional[SDIAnalysis] = item.get("sdi")
+    chart: Optional[ChartAnalysis] = item.get("chart")
 
     turnover_hkd = float(item.get("turnover") or 0.0)
     mcap_hkd = float(item.get("market_cap") or 0.0)
@@ -103,6 +120,11 @@ def serialize_stock_item(item: Dict[str, Any]) -> Dict[str, Any]:
         "corp_action_summary": corp_summary,
         "sdi_status": sdi_status,
         "sdi_summary": sdi_summary,
+        "chart_url": chart.chart_url if chart is not None else None,
+        "resistance_20d": chart.resistance_20d if chart is not None else None,
+        "breakout_pct": chart.breakout_pct if chart is not None else None,
+        "is_box_breakout": bool(chart.is_box_breakout) if chart is not None else False,
+        "is_ma_breakout": bool(chart.is_ma_breakout) if chart is not None else False,
         "tags": list(item.get("tags") or []),
         "priority_score": compute_priority_score(item),
     }
@@ -177,7 +199,6 @@ def export_dashboard_data(
     history = _load_history(history_path)
     history[effective_scan_date] = payload
 
-    # Keep only the latest `max_history_days` dates, sorted descending (newest first)
     sorted_dates = sorted(history.keys(), reverse=True)[:max_history_days]
     trimmed_history = {d: history[d] for d in sorted_dates}
 

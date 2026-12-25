@@ -13,11 +13,13 @@ HKSmallCapRadar/
 ├── ccass_scraper.py                         # 第二層：港交所 CCASS 籌碼爬蟲（requests + Playwright 回退）
 ├── hkex_announcements.py                    # 第三層 A：近 24 個月合股/供股公告抓取、60 日去重與財技分類
 ├── hkex_sdi.py                              # 第三層 B：近 30 日大股東/董事權益披露（SDI）增減持監控
-├── telegram_notifier.py                     # Telegram HTML 排版與訊息推送
+├── chart_analyzer.py                        # 第四層：箱體橫行突破／一陽穿三線偵測與深色 K 線圖繪製
+├── telegram_notifier.py                     # Telegram HTML 報告與 sendPhoto K 線圖推送
 ├── dashboard_exporter.py                    # 輸出 docs/data/latest.json 與 60 日 history.json
-├── main.py                                  # 主程式入口、四層流水線整合、優先級排序與 CLI 參數
+├── main.py                                  # 主程式入口、五階段流水線整合、優先級排序與 CLI 參數
 ├── docs/
 │   ├── index.html                           # 手機優先深色金融 Dashboard（GitHub Pages 直接部署）
+│   ├── charts/                              # 最新一輪入圍股 60 日深色 K 線突破圖（自動清理舊圖）
 │   └── data/
 │       ├── latest.json                      # 最新掃描結果
 │       └── history.json                     # 最近 60 個交易日歷史紀錄
@@ -62,6 +64,11 @@ HKSmallCapRadar/
   - `INSIDER_BUYING`（`💰 內部增持`）：近 30 日出現場內增持且無大額減持。
   - `INSIDER_SELLING`（`⚠️ 內部減持`）：近 30 日出現大股東或董事減持。
   - `NONE`：近 30 日無異動。
+
+### 第四層：圖表突破偵測與深色 K 線繪圖 (`chart_analyzer.py`)
+- **箱體橫行突破（主軸訊號）**：以過去 20 日／60 日（不含今日）最高價作箱頂阻力；若今日收市價企穿 20 日頂標記 `🚀 突破20日頂`，同時企穿 60 日頂則升級為 `🚀 突破60日頂`。
+- **均線糾結：一陽穿三線（輔助標籤）**：當 `MA5`/`MA10`/`MA20` 極度糾結（`(max - min) / min <= 4%`），且今日陽燭開市價低於或等於三線最高值、收市企穩三線之上，標記 `⚡ 一陽穿三線`。
+- **深色 K 線圖（`docs/charts/{ticker}.HK.png`）**：使用 `mplfinance` 繪製 60 日深色終端風 K 線（港股升綠跌紅、成交量、MA5/10/20、黃色虛線 20 日阻力與突破向上標記），並自動清理非本輪入圍股舊圖；Telegram 推送完文字總覽後再以 `sendPhoto` 附上排名前 `MAX_TG_CHARTS`（5）張圖表。
 
 ### 報告排序優先級（由高至低）
 1. 同時觸發 `⭐ 供乾起飛` + `💰 內部增持`（最高級別黃金訊號）

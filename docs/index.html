@@ -618,6 +618,12 @@
       border-color: rgba(16, 185, 129, 0.55);
     }
 
+    .filter-pill[data-filter="box_breakout"].active {
+      background: rgba(34, 197, 94, 0.18);
+      color: #4ade80;
+      border-color: rgba(34, 197, 94, 0.58);
+    }
+
     .filter-pill[data-filter="high_conc"].active {
       background: var(--accent-orange-bg);
       color: var(--accent-orange);
@@ -847,6 +853,18 @@
       border-color: rgba(244, 63, 94, 0.45);
     }
 
+    .sig-tag.breakout {
+      color: #4ade80;
+      background: rgba(34, 197, 94, 0.18);
+      border-color: rgba(34, 197, 94, 0.48);
+    }
+
+    .sig-tag.bolt {
+      color: #fde047;
+      background: rgba(250, 204, 21, 0.16);
+      border-color: rgba(250, 204, 21, 0.45);
+    }
+
     .sig-tag.neutral {
       color: var(--text-secondary);
       background: var(--bg-elevated);
@@ -941,6 +959,143 @@
     .intel-val.gold { color: #fbbf24; }
     .intel-val.bad { color: #fda4af; }
     .intel-val.muted { color: var(--text-secondary); }
+
+    /* Collapsible K-Line Chart Section */
+    .chart-section {
+      margin-top: 9px;
+      padding-top: 9px;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .chart-toggle-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: rgba(9, 13, 22, 0.6);
+      color: var(--text-primary);
+      font-size: 0.78rem;
+      font-weight: 650;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .chart-toggle-btn:hover {
+      border-color: var(--accent-cyan);
+    }
+
+    .chart-toggle-btn[aria-expanded="true"] {
+      border-color: rgba(56, 189, 248, 0.5);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .chart-toggle-meta {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .chart-drawer {
+      display: none;
+      margin-top: 8px;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #0f172a;
+    }
+
+    .chart-drawer.open {
+      display: block;
+    }
+
+    .chart-img {
+      display: block;
+      width: 100%;
+      height: auto;
+      cursor: zoom-in;
+      background: #0f172a;
+    }
+
+    .chart-zoom-hint {
+      text-align: center;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      padding: 5px 8px;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .chart-missing-note {
+      padding: 14px 12px;
+      text-align: center;
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+    }
+
+    /* Fullscreen Chart Lightbox */
+    .lightbox-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1100;
+      background: rgba(2, 6, 23, 0.94);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: calc(16px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom));
+    }
+
+    .lightbox-overlay.open {
+      display: flex;
+    }
+
+    .lightbox-bar {
+      width: 100%;
+      max-width: 960px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .lightbox-title {
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .lightbox-img-wrap {
+      width: 100%;
+      max-width: 960px;
+      max-height: calc(100vh - 96px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: #0f172a;
+    }
+
+    .lightbox-img {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      max-height: calc(100vh - 100px);
+      object-fit: contain;
+    }
 
     /* Empty / Loading / Error State */
     .empty-card {
@@ -1053,6 +1208,7 @@
 
       <div id="filterPills" class="pills-scroller" role="tablist" aria-label="訊號過濾">
         <button class="filter-pill active" data-filter="all" type="button">全部</button>
+        <button class="filter-pill" data-filter="box_breakout" type="button">🚀 箱體突破</button>
         <button class="filter-pill" data-filter="dried_up" type="button">⭐ 供乾起飛</button>
         <button class="filter-pill" data-filter="insider_buy" type="button">💰 內部增持</button>
         <button class="filter-pill" data-filter="high_conc" type="button">🔥 高度歸邊</button>
@@ -1073,10 +1229,21 @@
     </section>
 
     <footer class="footer">
-      量價啟動 × CCASS 籌碼 × 24M 財技過濾 × 30D 權益披露<br />
+      量價啟動 × CCASS 籌碼 × 24M 財技過濾 × 30D 權益披露 × 圖表突破<br />
       僅供數據研究參考，不構成任何投資建議
     </footer>
   </main>
+
+  <!-- Fullscreen K-Line Chart Lightbox -->
+  <div id="chartLightbox" class="lightbox-overlay" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle" aria-hidden="true">
+    <div class="lightbox-bar">
+      <div id="lightboxTitle" class="lightbox-title">📈 K 線突破圖</div>
+      <button id="lightboxCloseBtn" class="modal-close-btn" type="button" aria-label="關閉全螢幕圖表">✕</button>
+    </div>
+    <div class="lightbox-img-wrap">
+      <img id="lightboxImg" class="lightbox-img" src="" alt="K 線突破圖全螢幕檢視" />
+    </div>
+  </div>
 
   <!-- GitHub PAT Modal (in-page dark dialog for iPhone Safari / PWA compatibility) -->
   <div id="patModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="patModalTitle" aria-hidden="true">
@@ -1143,6 +1310,10 @@
         patClearBtn: document.getElementById("patClearBtn"),
         patCancelBtn: document.getElementById("patCancelBtn"),
         patModalCloseBtn: document.getElementById("patModalCloseBtn"),
+        chartLightbox: document.getElementById("chartLightbox"),
+        lightboxTitle: document.getElementById("lightboxTitle"),
+        lightboxImg: document.getElementById("lightboxImg"),
+        lightboxCloseBtn: document.getElementById("lightboxCloseBtn"),
         kpiTotal: document.getElementById("kpiTotal"),
         kpiGold: document.getElementById("kpiGold"),
         kpiExcluded: document.getElementById("kpiExcluded"),
@@ -1220,6 +1391,19 @@
       function closePatModal() {
         els.patModal.classList.remove("open");
         els.patModal.setAttribute("aria-hidden", "true");
+      }
+
+      function openChartLightbox(imgSrc, titleText) {
+        els.lightboxTitle.textContent = titleText || "📈 K 線突破圖";
+        els.lightboxImg.src = imgSrc;
+        els.chartLightbox.classList.add("open");
+        els.chartLightbox.setAttribute("aria-hidden", "false");
+      }
+
+      function closeChartLightbox() {
+        els.chartLightbox.classList.remove("open");
+        els.chartLightbox.setAttribute("aria-hidden", "true");
+        els.lightboxImg.src = "";
       }
 
       async function triggerWorkflowDispatch(token) {
@@ -1316,6 +1500,8 @@
 
       function getTagClass(tag) {
         if (tag.includes("供乾起飛")) return "gold";
+        if (tag.includes("突破")) return "breakout";
+        if (tag.includes("一陽穿三線")) return "bolt";
         if (tag.includes("內部增持")) return "green";
         if (tag.includes("高度歸邊")) return "orange";
         if (tag.includes("莊家收貨")) return "cyan";
@@ -1334,8 +1520,9 @@
 
         const isDried = stock.corp_action_status === "DRIED_UP_LAUNCH" || tags.some((t) => t.includes("供乾起飛"));
         const isBuy = stock.sdi_status === "INSIDER_BUYING" || tags.some((t) => t.includes("內部增持"));
-        if (isDried && isBuy) return "tier-gold";
-        if (isDried || isBuy) return "tier-strong";
+        const isBreakout = Boolean(stock.is_box_breakout || stock.is_ma_breakout) || tags.some((t) => t.includes("突破") || t.includes("一陽穿三線"));
+        if ((isDried && isBuy) || ((isDried || isBuy) && isBreakout)) return "tier-gold";
+        if (isDried || isBuy || isBreakout) return "tier-strong";
         return "";
       }
 
@@ -1343,6 +1530,8 @@
         if (filterKey === "all") return true;
         const tags = stock.tags || [];
         switch (filterKey) {
+          case "box_breakout":
+            return Boolean(stock.is_box_breakout) || tags.some((t) => t.includes("突破"));
           case "dried_up":
             return stock.corp_action_status === "DRIED_UP_LAUNCH" || tags.some((t) => t.includes("供乾起飛"));
           case "insider_buy":
@@ -1482,6 +1671,22 @@
                 <span class="intel-val ${sdiValClass}">${escHtml(stock.sdi_summary || "近30日無異動")}</span>
               </div>
             </div>
+
+            ${stock.chart_url ? `
+            <div class="chart-section">
+              <button
+                class="chart-toggle-btn"
+                type="button"
+                aria-expanded="false"
+                data-chart-url="${escHtml(stock.chart_url)}"
+                data-chart-title="${ticker}.HK ${name} · K 線突破圖"
+              >
+                <span>📈 查看 K 線突破圖</span>
+                <span class="chart-toggle-meta">${stock.resistance_20d ? `20D頂 $${fmtNum(stock.resistance_20d, 3)} ▾` : "展開 ▾"}</span>
+              </button>
+              <div class="chart-drawer" aria-hidden="true"></div>
+            </div>
+            ` : ""}
           </article>
         `;
       }
@@ -1744,8 +1949,64 @@
       });
 
       document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape" && els.patModal.classList.contains("open")) {
-          closePatModal();
+        if (e.key === "Escape") {
+          if (els.chartLightbox.classList.contains("open")) {
+            closeChartLightbox();
+          } else if (els.patModal.classList.contains("open")) {
+            closePatModal();
+          }
+        }
+      });
+
+      // Delegated handlers for collapsible K-line chart & fullscreen zoom lightbox
+      els.cardsContainer.addEventListener("click", (e) => {
+        const toggleBtn = e.target.closest(".chart-toggle-btn");
+        if (toggleBtn) {
+          const section = toggleBtn.closest(".chart-section");
+          const drawer = section ? section.querySelector(".chart-drawer") : null;
+          if (!drawer) return;
+
+          const isOpen = drawer.classList.toggle("open");
+          toggleBtn.setAttribute("aria-expanded", String(isOpen));
+          drawer.setAttribute("aria-hidden", String(!isOpen));
+
+          if (isOpen && !drawer.dataset.loaded) {
+            const rawUrl = toggleBtn.dataset.chartUrl || "";
+            const titleText = toggleBtn.dataset.chartTitle || "K 線突破圖";
+            const imgSrc = `./${rawUrl.replace(/^\.?\//, "")}?t=${Date.now()}`;
+
+            const img = document.createElement("img");
+            img.className = "chart-img";
+            img.src = imgSrc;
+            img.alt = titleText;
+            img.loading = "lazy";
+            img.dataset.chartTitle = titleText;
+            img.addEventListener("error", () => {
+              drawer.innerHTML = `<div class="chart-missing-note">歷史圖表已自動清理，請切換至最新交易日或點右上角 TV ↗ 查看圖表。</div>`;
+            });
+
+            const hint = document.createElement("div");
+            hint.className = "chart-zoom-hint";
+            hint.textContent = "👆 點擊圖表全螢幕放大檢視";
+
+            drawer.innerHTML = "";
+            drawer.appendChild(img);
+            drawer.appendChild(hint);
+            drawer.dataset.loaded = "1";
+          }
+          return;
+        }
+
+        const chartImg = e.target.closest(".chart-img");
+        if (chartImg) {
+          openChartLightbox(chartImg.src, chartImg.dataset.chartTitle || chartImg.alt);
+        }
+      });
+
+      els.lightboxCloseBtn.addEventListener("click", closeChartLightbox);
+      els.chartLightbox.addEventListener("click", (e) => {
+        if (e.target === els.chartLightbox) {
+          closeChartLightbox();
         }
       });
 

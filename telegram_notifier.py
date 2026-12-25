@@ -1,4 +1,4 @@
-"""Telegram notifier for HKSmallCapRadar reports."""
+"""Telegram notifier for HKSmallCapRadar reports and K-line breakout charts."""
 
 from __future__ import annotations
 
@@ -6,12 +6,14 @@ import html
 import logging
 import os
 from datetime import datetime
+from pathlib import Path
 from typing import Any, Dict, List, Optional
 from zoneinfo import ZoneInfo
 
 import requests
 
 import config
+from chart_analyzer import ChartAnalysis
 from hkex_announcements import CorpActionAnalysis
 from hkex_sdi import SDI_INSIDER_BUYING, SDI_INSIDER_SELLING, SDIAnalysis
 
@@ -48,6 +50,22 @@ def _format_sdi_line(sdi: Optional[SDIAnalysis]) -> str:
     return "近30日無異動"
 
 
+def _format_chart_line(chart: Optional[ChartAnalysis]) -> str:
+    if chart is None:
+        return "暫時未能獲取"
+    parts: List[str] = []
+    if chart.resistance_20d is not None:
+        delta = f" ({_fmt_signed_pct(chart.breakout_pct)})" if chart.breakout_pct is not None else ""
+        parts.append(f"20日箱頂 HK${chart.resistance_20d:.3f}{delta}")
+    if chart.box_breakout_tag:
+        parts.append(chart.box_breakout_tag)
+    if chart.is_ma_breakout:
+        parts.append("⚡ 一陽穿三線")
+    elif chart.ma_spread_pct is not None:
+        parts.append(f"均線距 {chart.ma_spread_pct:.1f}%")
+    return "｜".join(parts) if parts else "未見突破訊號"
+
+
 def format_report_html(
     results: List[Dict[str, Any]],
     report_date: Optional[str] = None,
@@ -65,7 +83,7 @@ def format_report_html(
 
     blocks: List[str] = [
         header,
-        f"共篩選出 <b>{len(results)}</b> 隻目標細價股（量價 × CCASS × 財技 × 權益披露）：",
+        f"共篩選出 <b>{len(results)}</b> 隻目標細價股（量價 × CCASS × 財技 × 權益披露 × 圖表突破）：",
     ]
 
     for idx, item in enumerate(results, start=1):
@@ -116,8 +134,10 @@ def format_report_html(
         else:
             lines.append("⚠️ CCASS 數據暫時未能獲取")
 
+        chart_str = html.escape(_format_chart_line(item.get("chart")))
         corp_str = html.escape(_format_corp_action_line(item.get("corp_action")))
         sdi_str = html.escape(_format_sdi_line(item.get("sdi")))
+        lines.append(f"📈 圖表：{chart_str}")
         lines.append(f"📋 財技：{corp_str}")
         lines.append(f"👤 權益披露：{sdi_str}")
 
@@ -165,10 +185,12 @@ def format_report_plain(
             lines.append(
                 f"  現價/升幅  : HK${item['price']:.3f} ({_fmt_signed_pct(item['change_pct'])}){mcap_str}"
             )
-        if item.get("rvol") is not None:
+        if item.get("rvol") is not None and item.get("turnover") is not None and item.get("range_20d_pct") is not None:
             lines.append(
                 f"  量價指標   : RVOL {item['rvol']:.2f}x | 成交額 {_fmt_hkd(item['turnover'])} | 20日波幅 {item['range_20d_pct']:.1f}%"
             )
+        elif item.get("rvol") is not None:
+            lines.append(f"  量價指標   : RVOL {item['rvol']:.2f}x")
 
         ccass = item.get("ccass")
         if ccass is not None:
@@ -191,12 +213,27 @@ def format_report_plain(
         else:
             lines.append("  CCASS 數據 : 暫時未能獲取")
 
+        chart: Optional[ChartAnalysis] = item.get("chart")
         corp: Optional[CorpActionAnalysis] = item.get("corp_action")
         sdi: Optional[SDIAnalysis] = item.get("sdi")
+        lines.append(f"  📈 圖表突破: {_format_chart_line(chart)}")
         lines.append(f"  📋 財技    : {_format_corp_action_line(corp)}")
         lines.append(f"  👤 權益披露: {_format_sdi_line(sdi)}")
 
         if show_details:
+            if chart is not None:
+                r60_str = f"HK${chart.resistance_60d:.3f}" if chart.resistance_60d else "N/A"
+                ma_str = (
+                    f"MA5={chart.ma5:.3f}, MA10={chart.ma10:.3f}, MA20={chart.ma20:.3f} (距 {chart.ma_spread_pct:.2f}%)"
+                    if None not in (chart.ma5, chart.ma10, chart.ma20, chart.ma_spread_pct)
+                    else "N/A"
+                )
+                lines.append(
+                    f"     └─ 圖表詳情: 60日箱頂={r60_str} | 箱體突破={chart.is_box_breakout} | "
+                    f"一陽穿三線={chart.is_ma_breakout} | {ma_str}"
+                )
+                if chart.chart_path:
+                    lines.append(f"        • 圖表檔案: {chart.chart_path}")
             if corp is not None:
                 lines.append(
                     f"     └─ 財技判定: {corp.status} | 24M獨立事件={corp.total_events_2y} "
@@ -263,15 +300,22 @@ def _split_message(text: str, max_len: int = config.TELEGRAM_MAX_MESSAGE_LEN) ->
     return chunks
 
 
+def _resolve_credentials(
+    bot_token: Optional[str] = None,
+    chat_id: Optional[str] = None,
+) -> tuple[str, str]:
+    token = (bot_token or os.getenv("TG_BOT_TOKEN") or config.TG_BOT_TOKEN).strip()
+    target_chat_id = (chat_id or os.getenv("TG_CHAT_ID") or config.TG_CHAT_ID).strip()
+    return token, target_chat_id
+
+
 def send_telegram_message(
     html_text: str,
     bot_token: Optional[str] = None,
     chat_id: Optional[str] = None,
 ) -> bool:
     """Send an HTML-formatted message to Telegram Bot API."""
-    token = (bot_token or os.getenv("TG_BOT_TOKEN") or config.TG_BOT_TOKEN).strip()
-    target_chat_id = (chat_id or os.getenv("TG_CHAT_ID") or config.TG_CHAT_ID).strip()
-
+    token, target_chat_id = _resolve_credentials(bot_token, chat_id)
     if not token or not target_chat_id:
         logger.error("Missing TG_BOT_TOKEN or TG_CHAT_ID environment variable; cannot send Telegram message.")
         return False
@@ -301,3 +345,100 @@ def send_telegram_message(
             all_ok = False
 
     return all_ok
+
+
+def send_telegram_photo(
+    photo_path: Path,
+    caption_html: str,
+    bot_token: Optional[str] = None,
+    chat_id: Optional[str] = None,
+) -> bool:
+    """Upload and send a PNG chart image with HTML caption via Telegram sendPhoto."""
+    token, target_chat_id = _resolve_credentials(bot_token, chat_id)
+    if not token or not target_chat_id:
+        logger.error("Missing TG_BOT_TOKEN or TG_CHAT_ID; cannot send Telegram photo.")
+        return False
+
+    if not photo_path.exists():
+        logger.warning("Chart image not found for Telegram sendPhoto: %s", photo_path)
+        return False
+
+    url = f"{config.TELEGRAM_API_BASE}/bot{token}/sendPhoto"
+    # Telegram photo caption limit is 1024 characters
+    safe_caption = caption_html[:1020]
+    try:
+        with photo_path.open("rb") as fp:
+            resp = requests.post(
+                url,
+                data={
+                    "chat_id": target_chat_id,
+                    "caption": safe_caption,
+                    "parse_mode": "HTML",
+                },
+                files={"photo": (photo_path.name, fp, "image/png")},
+                timeout=30,
+            )
+        resp.raise_for_status()
+        data = resp.json()
+        if not data.get("ok"):
+            logger.error("Telegram sendPhoto failed for %s: %s", photo_path.name, data)
+            return False
+        logger.info("Sent Telegram chart photo: %s", photo_path.name)
+        return True
+    except Exception as exc:
+        logger.error("Failed to send Telegram photo %s: %s", photo_path.name, exc)
+        return False
+
+
+def send_radar_charts(
+    results: List[Dict[str, Any]],
+    max_charts: int = config.MAX_TG_CHARTS,
+    bot_token: Optional[str] = None,
+    chat_id: Optional[str] = None,
+) -> int:
+    """Send dark K-line breakout charts for the top `max_charts` shortlisted stocks."""
+    sent = 0
+    for item in results[:max_charts]:
+        chart: Optional[ChartAnalysis] = item.get("chart")
+        if chart is None or chart.chart_path is None or not chart.chart_path.exists():
+            continue
+
+        code = html.escape(str(item["code"]))
+        name = html.escape(str(item.get("name") or code))
+        price = item.get("price")
+        change_pct = item.get("change_pct")
+        rvol = item.get("rvol")
+        tags = item.get("tags") or []
+        ccass = item.get("ccass")
+
+        tag_line = " ".join(html.escape(t) for t in tags) if tags else "👀 觀察名單"
+        price_line = (
+            f"💰 現價：<b>HK${price:.3f}</b> ({_fmt_signed_pct(change_pct)})"
+            if price is not None and change_pct is not None
+            else ""
+        )
+        rvol_str = f"📊 RVOL：<b>{rvol:.2f}x</b>" if rvol is not None else ""
+        ccass_str = (
+            f"🏦 CCASS Top 5：<b>{ccass.top5_pct:.2f}%</b> (5日 {_fmt_signed_pct(ccass.top5_delta_5d)})"
+            if ccass is not None
+            else "🏦 CCASS Top 5：--"
+        )
+        res_str = (
+            f"📐 20日箱頂：HK${chart.resistance_20d:.3f} ({_fmt_signed_pct(chart.breakout_pct)})"
+            if chart.resistance_20d is not None and chart.breakout_pct is not None
+            else ""
+        )
+
+        caption_lines = [f"📈 <b>{code}.HK {name}</b>", f"🏷 {tag_line}"]
+        if price_line:
+            caption_lines.append(price_line)
+        metric_pair = " | ".join(p for p in (rvol_str, ccass_str) if p)
+        if metric_pair:
+            caption_lines.append(metric_pair)
+        if res_str:
+            caption_lines.append(res_str)
+
+        if send_telegram_photo(chart.chart_path, "\n".join(caption_lines), bot_token=bot_token, chat_id=chat_id):
+            sent += 1
+
+    return sent
