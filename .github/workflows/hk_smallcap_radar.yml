@@ -9,7 +9,10 @@ concurrency:
 
 on:
   schedule:
-    # 逢星期一至五 UTC 12:30（香港時間 20:30），確保港交所已更新當日 CCASS 數據
+    # GitHub Actions cron 一律使用 UTC（HKT = UTC+8）
+    # 逢星期一至五 UTC 08:30（香港時間 16:30）：港股收市後第一時間捕捉量價異動與 K 線突破
+    - cron: "30 8 * * 1-5"
+    # 逢星期一至五 UTC 12:30（香港時間 20:30）：港交所更新當日 CCASS 籌碼後補掃
     - cron: "30 12 * * 1-5"
   workflow_dispatch:
     inputs:
