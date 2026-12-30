@@ -1,11 +1,40 @@
 {
-  "updated_at": "2026-12-30 16:34 HKT",
-  "scan_date": "2026-12-30",
-  "trigger_source": "manual",
+  "updated_at": "2026-12-31 00:27 HKT",
+  "scan_date": "2026-12-31",
+  "trigger_source": "scheduled",
   "summary": {
-    "total_stocks": 0,
+    "total_stocks": 1,
     "gold_signals": 0,
     "excluded_diluters": 1
   },
-  "stocks": []
+  "stocks": [
+    {
+      "ticker": "01933",
+      "name": "元力控股",
+      "price": 1.11,
+      "pct_change": 11.0,
+      "rvol": 294.25,
+      "turnover_m": 9.86,
+      "range_20d_pct": 13.66,
+      "market_cap_m": 549.91,
+      "top5_pct": 25.36,
+      "top10_pct": 30.83,
+      "top5_delta_5d": -0.02,
+      "ccass_total_delta_5d": 0.01,
+      "top_buyer_broker": "恒生證券有限公司 (B01284)",
+      "corp_action_status": "NORMAL",
+      "corp_action_summary": "正常（近24個月無合股/供股紀錄）",
+      "sdi_status": "NONE",
+      "sdi_summary": "近30日無異動",
+      "chart_url": "charts/01933.HK.png",
+      "resistance_20d": 0.233,
+      "breakout_pct": 376.39,
+      "is_box_breakout": true,
+      "is_ma_breakout": false,
+      "tags": [
+        "🚀 突破60日頂"
+      ],
+      "priority_score": 70
+    }
+  ]
 }
