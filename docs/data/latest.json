@@ -1,40 +1,11 @@
 {
-  "updated_at": "2026-12-30 04:19 HKT",
+  "updated_at": "2026-12-30 16:34 HKT",
   "scan_date": "2026-12-30",
-  "trigger_source": "scheduled",
+  "trigger_source": "manual",
   "summary": {
-    "total_stocks": 1,
+    "total_stocks": 0,
     "gold_signals": 0,
-    "excluded_diluters": 0
+    "excluded_diluters": 1
   },
-  "stocks": [
-    {
-      "ticker": "08029",
-      "name": "中投金融科技集团",
-      "price": 0.52,
-      "pct_change": 2.97,
-      "rvol": 13.69,
-      "turnover_m": 4.68,
-      "range_20d_pct": 18.0,
-      "market_cap_m": 149.8,
-      "top5_pct": 73.21,
-      "top10_pct": 81.08,
-      "top5_delta_5d": -1.7,
-      "ccass_total_delta_5d": 0.0,
-      "top_buyer_broker": "高裕證券有限公司 (B01230)",
-      "corp_action_status": "NORMAL",
-      "corp_action_summary": "正常（近24個月無合股/供股紀錄）",
-      "sdi_status": "NONE",
-      "sdi_summary": "近30日無異動",
-      "chart_url": "charts/08029.HK.png",
-      "resistance_20d": 0.59,
-      "breakout_pct": -11.86,
-      "is_box_breakout": false,
-      "is_ma_breakout": true,
-      "tags": [
-        "⚡ 一陽穿三線"
-      ],
-      "priority_score": 67
-    }
-  ]
+  "stocks": []
 }
