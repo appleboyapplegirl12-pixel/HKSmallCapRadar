@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-31 00:27 HKT",
+  "updated_at": "2026-12-31 03:52 HKT",
   "scan_date": "2026-12-31",
   "trigger_source": "scheduled",
   "summary": {
@@ -17,11 +17,11 @@
       "turnover_m": 9.86,
       "range_20d_pct": 13.66,
       "market_cap_m": 549.91,
-      "top5_pct": 25.36,
-      "top10_pct": 30.83,
-      "top5_delta_5d": -0.02,
+      "top5_pct": 25.33,
+      "top10_pct": 30.8,
+      "top5_delta_5d": -0.05,
       "ccass_total_delta_5d": 0.01,
-      "top_buyer_broker": "恒生證券有限公司 (B01284)",
+      "top_buyer_broker": "美建證券有限公司 (B01540)",
       "corp_action_status": "NORMAL",
       "corp_action_summary": "正常（近24個月無合股/供股紀錄）",
       "sdi_status": "NONE",
