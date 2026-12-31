@@ -1,4 +1,15 @@
 {
+  "2027-01-01": {
+    "updated_at": "2027-01-01 00:42 HKT",
+    "scan_date": "2027-01-01",
+    "trigger_source": "scheduled",
+    "summary": {
+      "total_stocks": 0,
+      "gold_signals": 0,
+      "excluded_diluters": 0
+    },
+    "stocks": []
+  },
   "2026-12-31": {
     "updated_at": "2026-12-31 03:52 HKT",
     "scan_date": "2026-12-31",
